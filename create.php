@@ -1,8 +1,26 @@
-<?php 
+<?php
+$errors = [];
+$title = '';
+$description = '';
+$priority = 'Low';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    echo "<pre>";
-    var_dump($_POST);
-    echo "</pre>";
+
+    $title = htmlspecialchars(trim($_POST['title'] ?? ''));
+    $description = htmlspecialchars(trim($_POST['description'] ?? ''));
+    $priority = $_POST['priority'] ?? 'Low';
+
+    if (empty($title)) {
+        $errors[] = "Назва завдання обов'язкова!";
+    }
+
+    if (empty($description)) {
+        $errors[] = "Опис завдання обов'язковий!";
+    }
+
+    if (empty($errors)) {
+        echo "Дані успішно перевірені!";
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -14,22 +32,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
+    <?php if (!empty($errors)): ?>
+        <div style="color: red;">
+            <?php foreach ($errors as $error): ?>
+                <p><?= $error ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
     <form action="create.php" method="POST">
         <label for="title">Назва завдання:</label>
-        <input type="text" name="title" id="title">
+        <input type="text" name="title" id="title" value="<?= $title ?>">
 
         <br><br>
 
         <label for="description">Опис завдання:</label>
-        <textarea name="description" id="description"></textarea>
+        <textarea name="description" id="description"><?= $description ?></textarea>
 
         <br><br>
 
         <label for="priority">Пріоритет:</label>
         <select name="priority" id="priority">
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
+            <option value="Low" <?= $priority === 'Low' ? 'selected' : '' ?>>Low</option>
+            <option value="Medium" <?= $priority === 'Medium' ? 'selected' : '' ?>>Medium</option>
+            <option value="High" <?= $priority === 'High' ? 'selected' : '' ?>>High</option>
         </select>
 
         <br><br>
@@ -39,6 +65,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <br>
     <a href="index.php">Повернутись до списку</a>
-    
+
 </body>
 </html>
