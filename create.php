@@ -1,3 +1,4 @@
+
 <?php
 $errors = [];
 $title = '';
@@ -6,8 +7,8 @@ $priority = 'Low';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $title = htmlspecialchars(trim($_POST['title'] ?? ''));
-    $description = htmlspecialchars(trim($_POST['description'] ?? ''));
+    $title = trim($_POST['title'] ?? '');
+    $description = trim($_POST['description'] ?? '');
     $priority = $_POST['priority'] ?? 'Low';
 
     if (empty($title)) {
@@ -18,13 +19,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Опис завдання обов'язковий!";
     }
 
+
+    if (!in_array($priority, ['Low', 'Medium', 'High'])) {
+        $priority = 'Low';
+    }
+
+    if (!isset($_FILES['avatar']) ||
+        $_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
+
+        $errors[] = "Не вдалося завантажити файл!";
+
+    } else {
+
+        $file = $_FILES['avatar'];
+
+        $allowedExtensions = ['jpg', 'jpeg', 'png'];
+
+        $ext = strtolower(pathinfo(
+            $file['name'],
+            PATHINFO_EXTENSION
+        ));
+
+        if (!in_array($ext, $allowedExtensions)) {
+            $errors[] = "Дозволено тільки JPG та PNG!";
+        }
+
+        if ($file['size'] > 2 * 1024 * 1024) {
+            $errors[] = "Файл завеликий! Максимум 2 МБ.";
+        }
+
+        $mime = mime_content_type($file['tmp_name']);
+
+        if (!in_array($mime, ['image/jpeg', 'image/png'])) {
+            $errors[] = "Файл не є допустимим зображенням!";
+        }
+    }
+
     if (empty($errors)) {
-        echo "Дані успішно перевірені!";
+
+      
+        $fileName = uniqid() . '.' . $ext;
+
+       
+        if (move_uploaded_file(
+            $file['tmp_name'],
+            'uploads/' . $fileName
+        )) {
+            echo "Дані успішно перевірені!";
+            echo "<br>Файл успішно завантажено!";
+        } else {
+            $errors[] = "Помилка збереження файлу!";
+        }
     }
 }
 ?>
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,19 +86,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if (!empty($errors)): ?>
         <div style="color: red;">
             <?php foreach ($errors as $error): ?>
-                <p><?= $error ?></p>
+                <p><?= htmlspecialchars($error) ?></p>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
 
-    <form action="create.php" method="POST">
+    <form action="create.php" method="POST"
+          enctype="multipart/form-data">
+
         <label for="title">Назва завдання:</label>
-        <input type="text" name="title" id="title" value="<?= $title ?>">
+        <input type="text" name="title" id="title"
+               value="<?= htmlspecialchars($title) ?>">
 
         <br><br>
 
         <label for="description">Опис завдання:</label>
-        <textarea name="description" id="description"><?= $description ?></textarea>
+        <textarea name="description" id="description"><?= htmlspecialchars($description) ?></textarea>
 
         <br><br>
 
@@ -60,7 +114,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <br><br>
 
+        <label for="avatar">Зображення:</label>
+        <input type="file" name="avatar" id="avatar"
+               accept="image/png, image/jpeg" required>
+
+        <br><br>
+
         <button type="submit">Зберегти</button>
+
     </form>
 
     <br>
