@@ -1,4 +1,5 @@
 <?php
+session_start();
 $tasks = [
     [
         'id' => 1,
@@ -87,6 +88,14 @@ function getCurrentGreeting() {
 </head>
 <body>
     <header>
+        <div style="margin-bottom: 10px;">
+            <?php if (isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in'] === true): ?>
+                Привіт, <?= htmlspecialchars($_SESSION['user_name']) ?>! <a href="logout.php">[Вийти]</a>
+            <?php else: ?>
+                Ви увійшли як Гість. <a href="login.php">[Увійти]</a>
+            <?php endif; ?>
+        </div>
+
         <h1><?= getCurrentGreeting() ?></h1>
         
         <a href="create.php" class="btn-add">Додати нове завдання</a>
